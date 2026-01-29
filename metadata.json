@@ -1,0 +1,8 @@
+{
+  "name": "GetStatSure - Statutory & ISO Experts",
+  "description": "Premium platform for statutory compliance, ISO certifications, and business assurance services.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}

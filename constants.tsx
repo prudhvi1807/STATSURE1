@@ -1,6 +1,8 @@
 
 import { Service, ServiceCategory } from './types';
 
+export const WHATSAPP_NUMBER = '917893897700';
+
 export const SERVICES: Service[] = [
   {
     id: 'startup-india',

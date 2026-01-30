@@ -25,6 +25,19 @@ const AIAssistant: React.FC = () => {
     }
   }, [messages, isTyping]);
 
+  // Handle pre-fill from booking actions
+  useEffect(() => {
+    const handlePrefill = (e: any) => {
+      if (e.detail) {
+        setIsOpen(true);
+        setInput(e.detail);
+      }
+    };
+
+    window.addEventListener('statsure:prefill-ai', handlePrefill);
+    return () => window.removeEventListener('statsure:prefill-ai', handlePrefill);
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || isTyping) return;
@@ -148,16 +161,22 @@ const AIAssistant: React.FC = () => {
 
         <form onSubmit={handleSubmit} className="p-4 border-t bg-white rounded-b-2xl">
           <div className="relative flex items-center group">
-            <input
+            <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about Pvt Ltd, ROC, GST, or Valuation..."
-              className="w-full pl-4 pr-12 py-3.5 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none text-sm transition-all"
+              rows={1}
+              style={{ minHeight: '44px', maxHeight: '120px' }}
+              className="w-full pl-4 pr-12 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none text-sm transition-all resize-none overflow-y-auto"
+              onInput={(e: any) => {
+                e.target.style.height = 'auto';
+                e.target.style.height = e.target.scrollHeight + 'px';
+              }}
             />
             <button 
               type="submit"
               disabled={isTyping || !input.trim()}
-              className="absolute right-2 p-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-all shadow-lg active:scale-90"
+              className="absolute right-2 bottom-2 p-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-all shadow-lg active:scale-90"
             >
               <Send size={18} />
             </button>

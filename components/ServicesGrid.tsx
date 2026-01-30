@@ -15,7 +15,7 @@ import {
   X,
   CheckCircle2
 } from 'lucide-react';
-import { SERVICES } from '../constants';
+import { SERVICES, WHATSAPP_NUMBER } from '../constants';
 import { ServiceCategory, Service } from '../types';
 
 const iconMap: Record<string, any> = {
@@ -34,12 +34,50 @@ const iconMap: Record<string, any> = {
 const ServicesGrid: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<ServiceCategory | 'All'>('All');
   const [selectedService, setSelectedService] = useState<Service | null>(null);
+  const [selectedSubServices, setSelectedSubServices] = useState<Set<string>>(new Set());
 
   const filteredServices = activeCategory === 'All' 
     ? SERVICES 
     : SERVICES.filter(s => s.category === activeCategory);
 
   const categories = ['All', ...Object.values(ServiceCategory)];
+
+  const toggleSubService = (sub: string) => {
+    const next = new Set(selectedSubServices);
+    if (next.has(sub)) {
+      next.delete(sub);
+    } else {
+      next.add(sub);
+    }
+    setSelectedSubServices(next);
+  };
+
+  const handleBookService = () => {
+    if (!selectedService) return;
+
+    const subListText = Array.from(selectedSubServices).length > 0
+      ? `\nSelected services:\n- ${Array.from(selectedSubServices).join('\n- ')}`
+      : '';
+
+    const aiMessage = `I want to book the package: ${selectedService.title}\nStarting price: ${selectedService.price}${subListText}`;
+    
+    const whatsappText = `Client enquiry for:\nPackage: ${selectedService.title}\nStarting price: ${selectedService.price}${subListText}`;
+
+    // 1. Dispatch pre-fill event to AI Assistant
+    window.dispatchEvent(new CustomEvent('statsure:prefill-ai', { detail: aiMessage }));
+
+    // 2. Open WhatsApp
+    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappText)}`;
+    window.open(whatsappUrl, '_blank');
+
+    // 3. Close Modal
+    handleCloseModal();
+  };
+
+  const handleCloseModal = () => {
+    setSelectedService(null);
+    setSelectedSubServices(new Set());
+  };
 
   return (
     <section className="py-24 bg-white">
@@ -114,7 +152,7 @@ const ServicesGrid: React.FC = () => {
           <div className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
             <div className="bg-blue-600 p-8 text-white relative">
               <button 
-                onClick={() => setSelectedService(null)}
+                onClick={handleCloseModal}
                 className="absolute top-6 right-6 p-2 hover:bg-white/10 rounded-xl transition-colors"
               >
                 <X size={24} />
@@ -136,14 +174,25 @@ const ServicesGrid: React.FC = () => {
             
             <div className="p-8 max-h-[60vh] overflow-y-auto">
               <div className="mb-6">
-                <h4 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Included Services</h4>
+                <h4 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Included Services (Select to Customize)</h4>
                 <div className="grid sm:grid-cols-2 gap-4">
-                  {selectedService.subServices.map((sub, idx) => (
-                    <div key={idx} className="flex items-start gap-3 p-3 bg-slate-50 rounded-xl group hover:bg-blue-50 transition-colors">
-                      <CheckCircle2 size={18} className="text-orange-500 mt-0.5 flex-shrink-0" />
-                      <span className="text-sm font-semibold text-slate-700 leading-tight">{sub}</span>
-                    </div>
-                  ))}
+                  {selectedService.subServices.map((sub, idx) => {
+                    const isSelected = selectedSubServices.has(sub);
+                    return (
+                      <div 
+                        key={idx} 
+                        onClick={() => toggleSubService(sub)}
+                        className={`flex items-start gap-3 p-3 rounded-xl transition-all cursor-pointer border-2 ${
+                          isSelected 
+                            ? 'bg-blue-50 border-blue-200 shadow-sm' 
+                            : 'bg-slate-50 border-transparent hover:bg-slate-100'
+                        }`}
+                      >
+                        <CheckCircle2 size={18} className={`mt-0.5 flex-shrink-0 transition-colors ${isSelected ? 'text-blue-600' : 'text-slate-300'}`} />
+                        <span className={`text-sm font-semibold leading-tight transition-colors ${isSelected ? 'text-blue-900' : 'text-slate-700'}`}>{sub}</span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
               <p className="text-[10px] text-slate-400 font-medium italic mt-8 border-t pt-4">
@@ -152,11 +201,14 @@ const ServicesGrid: React.FC = () => {
             </div>
             
             <div className="p-8 bg-slate-50 border-t border-slate-100 flex gap-4">
-              <button className="flex-1 bg-orange-500 hover:bg-orange-600 text-white py-4 rounded-xl font-black text-sm uppercase tracking-widest shadow-lg shadow-orange-900/10 transition-all">
+              <button 
+                onClick={handleBookService}
+                className="flex-1 bg-orange-500 hover:bg-orange-600 text-white py-4 rounded-xl font-black text-sm uppercase tracking-widest shadow-lg shadow-orange-900/10 transition-all active:scale-[0.98]"
+              >
                 Book This Service
               </button>
               <button 
-                onClick={() => setSelectedService(null)}
+                onClick={handleCloseModal}
                 className="px-8 py-4 border-2 border-slate-200 text-slate-500 rounded-xl font-bold text-sm uppercase tracking-widest hover:bg-white hover:border-blue-600 hover:text-blue-600 transition-all"
               >
                 Back

@@ -12,7 +12,7 @@ interface Message {
 const AIAssistant: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
-    { role: 'assistant', content: 'Welcome to GetStatSure. I am your Statutory Compliance Officer. How can I assist with your certifications or audits today?' }
+    { role: 'assistant', content: 'Welcome to GetStatSure. I am your Lead Statutory Consultant. How can I assist you with Company Registration, GST, ROC Filings, or Payroll Management today?' }
   ]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -114,14 +114,14 @@ const AIAssistant: React.FC = () => {
             <div className="flex justify-start">
               <div className="bg-white border border-gray-100 p-4 rounded-2xl rounded-bl-none shadow-sm flex items-center gap-3">
                 <Loader2 size={16} className="animate-spin text-blue-600" />
-                <span className="text-xs text-gray-400 font-medium italic">Analyzing regulatory data...</span>
+                <span className="text-xs text-gray-400 font-medium italic">Consulting statutory database...</span>
               </div>
             </div>
           )}
 
           {recommendedService && !isTyping && (
             <div className="mt-4 animate-in fade-in slide-in-from-bottom-2 duration-500">
-              <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Recommended for you:</div>
+              <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Recommended Solution:</div>
               {(() => {
                 const s = getServiceData(recommendedService);
                 if (!s) return null;
@@ -137,7 +137,7 @@ const AIAssistant: React.FC = () => {
                       </div>
                     </div>
                     <button className="text-[10px] bg-white border border-orange-200 text-orange-600 px-3 py-1.5 rounded-lg font-bold hover:bg-orange-500 hover:text-white transition-all shadow-sm">
-                      Apply
+                      Details
                     </button>
                   </div>
                 );
@@ -151,7 +151,7 @@ const AIAssistant: React.FC = () => {
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about ISO 9001, GST, or MSME..."
+              placeholder="Ask about Pvt Ltd, ROC, GST, or Valuation..."
               className="w-full pl-4 pr-12 py-3.5 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none text-sm transition-all"
             />
             <button 
